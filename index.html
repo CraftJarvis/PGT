@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGT: Preference Goal Tuning</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .section p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        .image-container img {
+            margin-top: 10px;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-bottom: 20px;
+        }
+        .image-caption {
+            text-align: center;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .nav-button {
+            display: inline-block;
+            margin: 0 10px;
+            text-align: center;
+        }
+        .nav-button img {
+            vertical-align: middle;
+            width: 30px;
+            height: 30px;
+        }
+        .nav-button .nav-text {
+            display: block;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+        .centered-nav {
+            text-align: center;
+        }
+        h3.subsection {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        .stat-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0 10px 0;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 18px 24px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            min-width: 175px;
+        }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+        table.cl-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        table.cl-table th,
+        table.cl-table td {
+            border: 1px solid #dee2e6;
+            padding: 7px 10px;
+            text-align: center;
+        }
+        table.cl-table th {
+            background: #e9ecef;
+            font-weight: bold;
+        }
+        table.cl-table td.ours {
+            background: #dbeafe;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <div id="home">
+        <div id="title">
+            <h1 class="text-center">Preference Goal Tuning: Post-Training as Latent Control for Frozen Policies</h1>
+        </div>
+
+        <!-- Authors -->
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <ul class="list-inline">
+                    <li class="list-inline-item"><a href="https://guangyu-zhao.github.io/" target="_blank">Guangyu Zhao<sup>*</sup></a></li>
+                    <li class="list-inline-item"><a href="https://kevin-lkw.github.io/" target="_blank">Kewei Lian<sup>*</sup></a></li>
+                    <li class="list-inline-item"><a href="https://craftjarvis.github.io/PGT" target="_blank">Haoxuan Ru<sup>*</sup></a></li>
+                    <li class="list-inline-item"><a href="https://zhangborong.com/" target="_blank">Borong Zhang<sup>*</sup></a></li>
+                    <li class="list-inline-item"><a href="https://linhaowei1.github.io/" target="_blank">Haowei Lin</a></li>
+                    <li class="list-inline-item"><a href="https://zhancunmu.owlstown.net/" target="_blank">Zhancun Mu</a></li>
+                    <li class="list-inline-item"><a href="https://craftjarvis.github.io/PGT" target="_blank">Haobo Fu</a></li>
+                    <li class="list-inline-item"><a href="https://craftjarvis.github.io/PGT" target="_blank">Qiang Fu</a></li>
+                    <li class="list-inline-item"><a href="https://phython96.github.io/" target="_blank">Shaofei Cai</a></li>
+                    <li class="list-inline-item"><a href="https://zhwang4ai.github.io/" target="_blank">Zihao Wang</a></li>
+                    <li class="list-inline-item"><a href="https://scholar.google.com/citations?user=KVzR1XEAAAAJ&hl=en" target="_blank">Yitao Liang<sup>+</sup></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Navigation buttons -->
+        <div class="centered-nav">
+            <a class="nav-button" href="https://arxiv.org/abs/2412.02125" target="_blank">
+                <img src="images/paper_icon.png" alt="Paper">
+                <div class="nav-text">Paper</div>
+            </a>
+            <a class="nav-button" href="https://github.com/CraftJarvis/PGT" target="_blank">
+                <img src="images/code_icon.png" alt="Code">
+                <div class="nav-text">Code</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== ABSTRACT ===== -->
+    <div class="section">
+        <h2>Abstract</h2>
+        <p>
+            Goal-conditioned policies enable decision-making models to execute diverse behaviors based on specified goals,
+            yet their downstream performance is often highly sensitive to the choice of instructions or prompts.
+            To bypass the limitations of discrete text prompts, we formulate post-training adaptation as a
+            <b>latent control problem</b>, where the goal embedding serves as a continuous control variable
+            to modulate the behavior of a frozen policy.
+        </p>
+        <p>
+            We propose <b>Preference Goal Tuning (PGT)</b>, a framework that optimizes this latent control variable
+            to align the induced trajectory distribution with task preferences. Unlike standard fine-tuning that updates
+            policy parameters, PGT keeps the policy frozen and updates only the latent goal using a trajectory-level
+            preference objective. This approach essentially searches for the optimal conditioning input that maximizes
+            the likelihood of preferred behaviors while suppressing undesirable ones.
+        </p>
+        <p>
+            We evaluate PGT on the <em>Minecraft SkillForge</em> benchmark across 17 tasks. With minimal data,
+            PGT achieves average relative improvements of <b>72.0%</b> and <b>81.6%</b> on two foundation
+            policies, consistently outperforming expert-crafted prompts. Crucially, by decoupling task alignment
+            (latent goal) from physical dynamics (frozen policy), PGT surpasses full fine-tuning by
+            <b>13.4%</b> in out-of-distribution settings, demonstrating superior robustness and generalization.
+        </p>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-number">72.0%</div>
+                <div class="stat-label">Relative improvement on GROOT (ID)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">81.6%</div>
+                <div class="stat-label">Relative improvement on STEVE-1 (ID)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">+13.4%</div>
+                <div class="stat-label">Over full fine-tuning (OOD)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">17</div>
+                <div class="stat-label">Minecraft SkillForge tasks</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== METHOD ===== -->
+    <div class="section">
+        <h2>Method Overview</h2>
+        <p>
+            PGT treats the latent goal embedding as the sole adaptation interface. Given a frozen,
+            pre-trained goal-conditioned policy, PGT iterates between collecting trajectories and
+            applying preference-based optimization to shift the latent goal toward preferred behaviors.
+        </p>
+        <div class="image-container">
+            <img src="assets/main_pipeline.png" alt="PGT Pipeline Overview">
+        </div>
+        <div class="image-caption">
+            <b>Overview of the PGT framework.</b>
+            Given a pre-trained goal-conditioned policy with frozen parameters, PGT adapts behavior
+            solely through the latent goal. Starting from an initial prompt, a latent goal is inferred
+            and used to collect trajectories. These are labeled with relative preferences and used to
+            update the latent goal via preference optimization, while the policy backbone remains fixed.
+            This procedure naturally supports iterative refinement.
+        </div>
+    </div>
+
+    <!-- ===== RESULTS ===== -->
+    <div class="section">
+        <h2>Results</h2>
+
+        <h3 class="subsection">Beyond Prompt Engineering</h3>
+        <p>
+            PGT consistently improves performance regardless of the initial prompt quality.
+            Even prompts that already yield strong baselines are further improved by preference-based
+            latent goal optimization.
+        </p>
+        <div class="image-container" style="max-width: 860px; margin: 10px auto 20px auto;">
+            <img src="assets/diff_init.png" alt="Performance under different initial prompts">
+        </div>
+        <div class="image-caption">
+            <b>Performance under different initial prompts.</b>
+            Each curve corresponds to a distinct prompt; the horizontal dashed line denotes the
+            best human-selected reference prompt. PGT consistently outperforms prompt engineering
+            regardless of initialization.
+        </div>
+
+        <h3 class="subsection">Iterative Refinement</h3>
+        <p>
+            PGT supports iterative data collection and goal refinement, with performance improving
+            steadily across rounds.
+        </p>
+        <div class="image-container" style="max-width: 860px; margin: 10px auto 20px auto;">
+            <img src="assets/iter.png" alt="Iterative refinement across rounds">
+        </div>
+        <div class="image-caption">
+            <b>Iterative refinement.</b>
+            Performance improves consistently across PGT training rounds on representative Minecraft tasks.
+        </div>
+
+        <h3 class="subsection">vs. Parameter-Efficient Fine-Tuning</h3>
+        <p>
+            Compared to LoRA, BitFit, and VeRA — which all modify policy parameters — PGT achieves
+            competitive or superior performance under both in-distribution and out-of-distribution settings,
+            with a significantly smaller optimization target.
+        </p>
+        <div class="image-container">
+            <img src="assets/pe.png" alt="Comparison with PEFT methods">
+        </div>
+        <div class="image-caption">
+            <b>Comparison with parameter-efficient fine-tuning (PEFT) methods.</b>
+            Upper: in-distribution. Lower: out-of-distribution.
+            PGT demonstrates competitive and often superior performance while optimizing only the latent goal.
+        </div>
+
+        <h3 class="subsection">Cross-Domain: Robotic Manipulation</h3>
+        <p>
+            Beyond Minecraft, PGT generalizes to robotic manipulation. Applied to OpenVLA on the
+            LIBERO-goal benchmark, PGT achieves higher performance and sample efficiency than
+            PPO-based VLA-RL, while matching GRAPE with a much simpler preference-ranking function.
+        </p>
+        <div class="image-container">
+            <img src="assets/libero.png" alt="Cross-domain validation on LIBERO-goal">
+        </div>
+        <div class="image-caption">
+            <b>Cross-domain validation on LIBERO-goal benchmark.</b>
+            PGT delivers higher performance and sample efficiency than PPO-based VLA-RL, while
+            matching GRAPE with a much simpler preference-ranking function.
+        </div>
+    </div>
+
+    <!-- ===== CONTINUAL LEARNING ===== -->
+    <div class="section">
+        <h2>Continual Learning Without Forgetting</h2>
+        <p>
+            Conventional continual learning methods update shared policy parameters across tasks,
+            requiring explicit mechanisms (replay buffers, regularization, knowledge distillation)
+            to combat catastrophic forgetting. PGT sidesteps this problem entirely: each task is
+            represented by a single compact latent vector, and the policy backbone is never modified.
+            There is no parameter interference — by design.
+        </p>
+        <p>
+            Tasks are learned sequentially without revisiting earlier data, in the order:
+            <b>collect_obsidian → tool_pumpkin → craft_crafting_table → explore_climb</b>.
+            After learning all four tasks, PGT is compared against standard continual learning baselines
+            that all fine-tune the full policy: Naive Continual Learning (NCL),
+            Knowledge Distillation (KD), Experience Replay (ER), and Elastic Weight Consolidation (EWC).
+        </p>
+        <div class="table-responsive">
+            <table class="cl-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2">Task</th>
+                        <th colspan="5">In-Distribution (ID)</th>
+                        <th colspan="5">Out-of-Distribution (OOD)</th>
+                    </tr>
+                    <tr>
+                        <th>ER</th><th>EWC</th><th>KD</th><th>NCL</th><th>PGT (Ours)</th>
+                        <th>ER</th><th>EWC</th><th>KD</th><th>NCL</th><th>PGT (Ours)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>collect_obsidian</td>
+                        <td>60.2</td><td><u>64.6</u></td><td><strong>66.8</strong></td><td>61.2</td>
+                        <td class="ours">57.2</td>
+                        <td>6.0</td><td>5.4</td><td>5.4</td><td><u>6.8</u></td>
+                        <td class="ours"><strong>8.2</strong></td>
+                    </tr>
+                    <tr>
+                        <td>tool_pumpkin</td>
+                        <td><strong>65.4</strong></td><td>60.0</td><td>60.8</td><td><u>61.4</u></td>
+                        <td class="ours">57.8</td>
+                        <td><u>25.0</u></td><td>23.8</td><td>20.6</td><td>20.4</td>
+                        <td class="ours"><strong>25.8</strong></td>
+                    </tr>
+                    <tr>
+                        <td>craft_crafting_table</td>
+                        <td><u>8.6</u></td><td>6.8</td><td>6.8</td><td>7.2</td>
+                        <td class="ours"><strong>14.6</strong></td>
+                        <td><u>9.0</u></td><td>7.4</td><td>5.8</td><td>7.0</td>
+                        <td class="ours"><strong>18.4</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="image-caption" style="margin-top: 8px;">
+            <b>Continual learning results</b> after sequentially acquiring all tasks.
+            <b>Bold</b> = best, <u>underline</u> = second best.
+            PGT consistently leads in OOD settings and achieves top ID performance on
+            craft_crafting_table, demonstrating that latent goal isolation avoids
+            catastrophic forgetting and negative transfer without any explicit mitigation strategy.
+        </div>
+    </div>
+
+    <!-- ===== BIBTEX ===== -->
+    <section class="section hero is-light" id="BibTeX">
+        <div class="container is-max-desktop content">
+        <h2 class="title">BibTeX</h2>
+        <pre style="font-size: 1.1rem;"><code>@misc{zhao2026pgt,
+      title={Preference Goal Tuning: Post-Training as Latent Control for Frozen Policies},
+      author={Guangyu Zhao and Kewei Lian and Haoxuan Ru and Borong Zhang and Haowei Lin
+              and Zhancun Mu and Haobo Fu and Qiang Fu and Shaofei Cai and Zihao Wang
+              and Yitao Liang},
+      year={2026},
+      eprint={2412.02125},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2412.02125}
+}</code></pre>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>
